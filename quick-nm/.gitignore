@@ -1,0 +1,7 @@
+# Quickshell cache
+.qmlc/
+*.qmlc
+
+# Logs
+*.log
+*.qslog
