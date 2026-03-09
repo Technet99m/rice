@@ -17,7 +17,7 @@ A Quickshell-based nmcli GUI popup for managing Wi-Fi and wired network connecti
 - [Quickshell](https://quickshell.outfoxxed.me/)
 - `nmcli` (NetworkManager)
 - `python3`
-- Fira Sans and FiraCode Nerd Font
+- Fira Sans (`ttf-fira-sans`) and a [Nerd Font](https://www.nerdfonts.com/) — FiraCode Nerd Font is used by default, any Nerd Font works by changing the `font.family` lines in `shell.qml`
 
 ## Usage
 
@@ -58,3 +58,9 @@ When setting a static IP, enter the address in CIDR notation.
 Example: `192.168.44.15/24` → IP `192.168.44.15`, gateway `192.168.44.1`, mask `255.255.255.0`
 
 The gateway and mask are previewed live as you type.
+
+## Theme Integration
+
+`Theme.qml` reads colors from `~/.config/tc99m/current-theme` and reacts to changes live. This integrates with [tc99m theme switcher](https://github.com/Technet99m/theme-switch) — if you use it, colors update automatically across all components when you switch themes.
+
+If you don't use tc99m, the theme manager is fully optional. The UI falls back to hardcoded defaults (`#c7bfff` / `#2f285f`) and you can customise them by editing the `primaryHex`, `surfaceHex` and `accentHex` properties at the top of `Theme.qml`.
