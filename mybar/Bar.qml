@@ -22,12 +22,16 @@ PanelWindow {
 
     implicitHeight: 36
 
+    // Gap kept free in the middle of the bar. The built-in MacBook panel has a
+    // notch about 13% of its width; other screens only need normal spacing.
+    readonly property real centerGap: modelData.name.startsWith("eDP") ? width * 0.135 : 4
+
     // Bar background uses the theme's on_primary (typically dark)
     color: theme.surface
 
     // ── Layout ──────────────────────────────────────────────────────────────
     // Three sections: left, center, right.
-    // Center is truly centered regardless of left/right content widths.
+    // Center widgets sit on either side of the notch (see centerGap).
     Item {
         anchors {
             fill:        parent
@@ -51,19 +55,22 @@ PanelWindow {
         }
 
         // ── Center ──────────────────────────────────────────────────────────
-        Row {
-            anchors.centerIn: parent
-            spacing: 4
-
-            Clock {
-                height: root.height
-                theme:  root.theme
+        Clock {
+            anchors {
+                right:       parent.horizontalCenter
+                rightMargin: root.centerGap / 2
             }
+            height: root.height
+            theme:  root.theme
+        }
 
-            MemoryWidget {
-                height: root.height
-                theme:  root.theme
+        MemoryWidget {
+            anchors {
+                left:       parent.horizontalCenter
+                leftMargin: root.centerGap / 2
             }
+            height: root.height
+            theme:  root.theme
         }
 
         // ── Right ───────────────────────────────────────────────────────────
