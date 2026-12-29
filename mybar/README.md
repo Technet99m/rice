@@ -1,6 +1,6 @@
 # mybar
 
-A minimal but opinionated Wayland status bar built with [Quickshell](https://quickshell.outfoxxed.me/) (QML). Designed as a Waybar replacement for Hyprland, with live theme switching driven by [theme-switch](https://github.com/technet99m/theme-switch).
+A minimal but opinionated Wayland status bar built with [Quickshell](https://quickshell.outfoxxed.me/) (QML). Designed as a Waybar replacement for Hyprland, with live theme switching driven by [theme-switch](../theme-switch).
 
 ## Features
 
@@ -32,27 +32,13 @@ A minimal but opinionated Wayland status bar built with [Quickshell](https://qui
 | FiraCode Nerd Font Mono | Icon glyphs |
 | Fira Sans | Label text |
 
-## Quick setup (fresh Arch machine)
-
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Technet99m/mybar/master/bootstrap.sh)
-```
-
-`bootstrap.sh` installs the missing dependencies (pacman, plus AUR ones via yay/paru if available), clones mybar, [quick-nm](https://github.com/technet99m/quick-nm), [quick-launch](https://github.com/technet99m/quick-launch) and [theme-switch](https://github.com/technet99m/theme-switch) side by side into `~/dev/rice` (override with `RICE_DIR`), links quick-nm into `~/.config/tc99m/`, applies a theme, starts mybar and the quick-launch systemd user service, and prints the Hyprland lines to add if your config doesn't start the rice yet. It is safe to re-run: it only does what is still missing, and leaves existing checkouts, a running bar and its theme alone. Run `./bootstrap.sh` from an existing checkout to set up its siblings. Use `RICE_GIT=git@github.com:Technet99m` to clone over SSH and `NO_DEPS=1` to skip package installation.
-
 ## Installation
 
-```bash
-git clone https://github.com/Technet99m/mybar ~/dev/rice/mybar
-```
-
-All script paths are resolved relative to the QML files at runtime, so the project works from any directory. theme-switch expects mybar to be cloned next to it (it restarts the bar via `../mybar/launch.sh`).
+mybar is part of the [rice repository](../README.md#setup), whose bootstrap script installs everything. All script paths are resolved relative to the QML files at runtime, so the repository works from any directory.
 
 ### Theme integration
 
-mybar reads colors from `~/.config/tc99m/current-theme`, the same file written by [theme-switch](https://github.com/technet99m/theme-switch). Without it the bar still works — it falls back to a purple palette defined in `Theme.qml`.
-
-To use live theming, install theme-switch and configure your themes there. mybar will pick up color changes instantly via file watching.
+mybar reads colors from `~/.config/tc99m/current-theme`, the same file written by [theme-switch](../theme-switch), and picks up color changes instantly via file watching. Without it the bar falls back to the purple palette in `Theme.qml`.
 
 ### Fonts
 
@@ -80,7 +66,7 @@ To autostart with Hyprland, add to `hyprland.conf` (adjust path to where you clo
 exec-once = bash ~/dev/rice/mybar/launch.sh
 ```
 
-With theme-switch installed, start `theme-switch/apply.sh` instead — it applies the saved theme and then starts mybar.
+To use themes, start `theme-switch/apply.sh` instead — it applies the saved theme and then starts mybar.
 
 ## Defaults and customization
 
@@ -102,17 +88,14 @@ The updates command lives in `scripts/check-updates.sh`. Other click actions liv
 
 Run `bash tests/status.sh` to check network, audio, battery and update handling with mock devices and package managers. The tests use a fake terminal and do not install packages.
 
-Run `bash tests/bootstrap.sh` to check that `bootstrap.sh` sets up an empty home directory and that a second run changes nothing. It uses local repositories and fake package managers.
-
 ## File structure
 
 ```
 mybar/
 ├── shell.qml              — ShellRoot entry; spawns one Bar per screen
 ├── Bar.qml                — PanelWindow (top-anchored, 36 px); wires up all widgets
-├── Theme.qml              — Live color loader; watches ~/.config/tc99m/current-theme
+├── Theme.qml              — Link to ../shared/Theme.qml, the live color loader
 ├── launch.sh              — Helper: kills old instance and relaunches
-├── bootstrap.sh           — Fresh-machine setup for mybar and its sibling repos
 ├── widgets/
 │   ├── qmldir             — QML module registry (add new widgets here)
 │   ├── Icons.qml          — Nerd Font codepoint constants
@@ -139,8 +122,8 @@ mybar/
     └── vpn-status.sh
 ```
 
-## Related projects
+## Related apps
 
-- [theme-switch](https://github.com/technet99m/theme-switch) — Quickshell-based fullscreen theme picker that drives mybar's live color reloading
-- [quick-nm](https://github.com/technet99m/quick-nm) — Quickshell NetworkManager frontend
-- [quick-launch](https://github.com/technet99m/quick-launch) — Quickshell app launcher with a built-in calculator
+- [theme-switch](../theme-switch) — Quickshell-based fullscreen theme picker that drives mybar's live color reloading
+- [quick-nm](../quick-nm) — Quickshell NetworkManager frontend
+- [quick-launch](../quick-launch) — Quickshell app launcher with a built-in calculator

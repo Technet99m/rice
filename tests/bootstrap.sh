@@ -17,41 +17,43 @@ mock yay "$install"
 mock sudo 'exec "$@"'
 mock quickshell 'if [ -f "$BAR" ]; then echo "[{}]"; else echo "No running instances"; fi'
 
-remote() { # repo file content
-    git init -q "$tmp/remote/$1.git"
-    mkdir -p "$(dirname "$tmp/remote/$1.git/$2")"
-    printf '#!/usr/bin/env bash\n%s\n' "$3" > "$tmp/remote/$1.git/$2"
-    chmod +x "$tmp/remote/$1.git/$2"
-    git -C "$tmp/remote/$1.git" add .
-    git -C "$tmp/remote/$1.git" -c user.name=test -c user.email=test@localhost commit -qm test
-}
-remote mybar shell.qml ''
-remote quick-nm launch.sh ''
-remote quick-launch launch.sh 'echo "quick-launch $*" >> "$LOG"'
-remote theme-switch apply.sh 'echo apply >> "$LOG"; touch "$BAR"
+repo="$tmp/remote/rice.git"
+script() { mkdir -p "$(dirname "$repo/$1")"; printf '#!/usr/bin/env bash\n%s\n' "$2" > "$repo/$1"; chmod +x "$repo/$1"; }
+git init -q "$repo"
+script mybar/shell.qml ''
+script quick-nm/launch.sh ''
+script quick-launch/launch.sh 'echo "quick-launch $*" >> "$LOG"'
+script theme-switch/apply.sh 'echo apply >> "$LOG"; touch "$BAR"
 echo "$(dirname "$0")/apply.sh" > "$HOME/.config/tc99m/current-theme"'
-mkdir "$tmp/remote/theme-switch.git/themes"
-echo 'theme_name=Test' > "$tmp/remote/theme-switch.git/themes/test.sh"
-git -C "$tmp/remote/theme-switch.git" add .
-git -C "$tmp/remote/theme-switch.git" -c user.name=test -c user.email=test@localhost commit -qm theme
+script theme-switch/themes/test.sh 'theme_name=Test'
+git -C "$repo" add .
+git -C "$repo" -c user.name=test -c user.email=test@localhost commit -qm test
 
 cp bootstrap.sh "$tmp/bootstrap.sh"
-run() {
+bootstrap() {
     env HOME="$tmp/home" PATH="$tmp/bin:$PATH" RICE_GIT="$tmp/remote" RICE_DIR= NO_DEPS= \
-        HYPRLAND_INSTANCE_SIGNATURE=test bash "$tmp/bootstrap.sh" > "$tmp/out" 2>&1 ||
-        { cat "$tmp/out"; exit 1; }
+        HYPRLAND_INSTANCE_SIGNATURE=test bash "$tmp/bootstrap.sh" > "$tmp/out" 2>&1
 }
+run() { bootstrap || { cat "$tmp/out"; exit 1; }; }
 # Names, link targets, modification times and contents of everything in the home directory
 state() { (cd "$tmp/home"; find . -printf '%p %l %T@\n' | sort; find . -type f -exec sha256sum {} + | sort); }
 
+# Separate checkouts from before the apps were merged into one repo are not touched
+mkdir -p "$tmp/home/dev/rice/mybar/.git"
+state > "$tmp/before"
+if bootstrap; then echo "bootstrap accepted a folder with other files"; exit 1; fi
+grep -q 'has other files in it' "$tmp/out"
+state > "$tmp/after"
+diff "$tmp/before" "$tmp/after"
+[ ! -s "$LOG" ]
+rmdir "$tmp/home/dev/rice/mybar/.git" "$tmp/home/dev/rice/mybar"
+
 # Left by an interrupted clone
-mkdir -p "$tmp/home/dev/rice/.mybar.partial/.git"
+mkdir -p "$tmp/home/dev/.rice.partial/.git"
 
 run
-[ ! -e "$tmp/home/dev/rice/.mybar.partial" ]
-for repo in mybar quick-nm quick-launch theme-switch; do
-    [ -d "$tmp/home/dev/rice/$repo/.git" ]
-done
+[ ! -e "$tmp/home/dev/.rice.partial" ]
+[ -d "$tmp/home/dev/rice/.git" ]
 [ "$(readlink "$tmp/home/.config/tc99m/quick-nm.sh")" = "$tmp/home/dev/rice/quick-nm/launch.sh" ]
 grep -q '^install .*quickshell' "$LOG"
 grep -qx 'install wlogout' "$LOG"

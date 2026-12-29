@@ -4,7 +4,7 @@
 
 Replace vicinae for the two things it is used for here: launching desktop apps
 and quick calculations. It should use much less memory, follow the theme set by
-[theme-switch](https://github.com/Technet99m/theme-switch), and run on Arch Linux
+[theme-switch](../../theme-switch), and run on Arch Linux
 (x86_64) and Arch Linux ARM (aarch64).
 
 Not in scope: extensions, clipboard history, file search, emoji, snippets,

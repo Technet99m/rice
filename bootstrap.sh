@@ -1,27 +1,25 @@
 #!/usr/bin/env bash
 # Set up the rice on a fresh Arch machine:
 #   1. install dependencies (pacman, only what's missing)
-#   2. clone mybar, quick-nm, quick-launch and theme-switch side by side
-#   3. wire them together (~/.config/tc99m), apply a theme and start mybar and the
+#   2. clone this repo
+#   3. wire the apps together (~/.config/tc99m), apply a theme and start mybar and the
 #      quick-launch service
 #
-# Safe to re-run: each step only does what is still missing. Existing checkouts are
+# Safe to re-run: each step only does what is still missing. An existing checkout is
 # not updated, and a running bar and its theme are left alone.
 #
 # Usage:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/Technet99m/mybar/master/bootstrap.sh)
-#   ./bootstrap.sh                 # from an existing mybar checkout
+#   bash <(curl -fsSL https://raw.githubusercontent.com/Technet99m/rice/main/bootstrap.sh)
+#   ./bootstrap.sh                 # from an existing checkout
 #
 # Environment:
-#   RICE_DIR   where the repos live (default: parent of this mybar checkout,
-#              otherwise ~/dev/rice)
+#   RICE_DIR   where the repo lives (default: this checkout, otherwise ~/dev/rice)
 #   RICE_GIT   git base URL (default: https://github.com/Technet99m,
 #              e.g. git@github.com:Technet99m for SSH)
 #   NO_DEPS=1  skip package installation
 
 set -euo pipefail
 
-REPOS=(mybar quick-nm quick-launch theme-switch)
 GIT_BASE="${RICE_GIT:-https://github.com/Technet99m}"
 
 # "dependency" or "dependency:package-to-install" (for virtual provides)
@@ -49,14 +47,30 @@ AUR_DEPS=(wlogout)
 say()  { printf '\e[1;34m::\e[0m %s\n' "$*"; }
 warn() { printf '\e[1;33m::\e[0m %s\n' "$*" >&2; }
 
-# When run from a mybar checkout, keep the other repos next to it
+# When run from a checkout, set that one up
 self="${BASH_SOURCE[0]}"
-if [ -f "$self" ] && [ -f "$(dirname "$self")/shell.qml" ]; then
-    default_dir="$(cd "$(dirname "$self")/.." && pwd)"
+if [ -f "$self" ] && [ -f "$(dirname "$self")/mybar/shell.qml" ]; then
+    default_dir="$(cd "$(dirname "$self")" && pwd)"
 else
     default_dir="$HOME/dev/rice"
 fi
-RICE_DIR="${RICE_DIR:-$default_dir}"
+# Links and config lines need an absolute path
+RICE_DIR="$(realpath -ms "${RICE_DIR:-$default_dir}")"
+
+# Check the folder before changing anything. .git is a file in worktrees.
+if [ -e "$RICE_DIR/.git" ]; then
+    if ! git -C "$RICE_DIR" rev-parse -q --verify HEAD >/dev/null; then
+        warn "$RICE_DIR is an incomplete clone. Move it away and run this again."
+        exit 1
+    elif [ ! -f "$RICE_DIR/mybar/shell.qml" ]; then
+        warn "$RICE_DIR is a checkout of something else. Set RICE_DIR to another folder."
+        exit 1
+    fi
+elif [ -d "$RICE_DIR" ] && [ -n "$(ls -A "$RICE_DIR")" ]; then
+    # Such as separate checkouts of the apps from before they were merged into this repo
+    warn "$RICE_DIR has other files in it. Move it away and run this again."
+    exit 1
+fi
 
 # -------------------------------------------------------
 # 1. Dependencies
@@ -99,25 +113,17 @@ fi
 # -------------------------------------------------------
 # 2. Clone
 # -------------------------------------------------------
-mkdir -p "$RICE_DIR"
-RICE_DIR="$(cd "$RICE_DIR" && pwd)"   # links and config lines need an absolute path
-for repo in "${REPOS[@]}"; do
-    # .git is a file in worktrees
-    if [ -e "$RICE_DIR/$repo/.git" ]; then
-        if ! git -C "$RICE_DIR/$repo" rev-parse -q --verify HEAD >/dev/null; then
-            warn "$RICE_DIR/$repo is an incomplete clone. Move it away and run this again."
-            exit 1
-        fi
-        say "$repo already present in $RICE_DIR"
-    else
-        say "Cloning $repo"
-        # Moved into place when complete, so an interrupted clone is not taken for a checkout
-        partial="$RICE_DIR/.$repo.partial"
-        rm -rf "$partial"
-        git clone "$GIT_BASE/$repo.git" "$partial"
-        mv -T "$partial" "$RICE_DIR/$repo"
-    fi
-done
+if [ -e "$RICE_DIR/.git" ]; then
+    say "rice already present in $RICE_DIR"
+else
+    say "Cloning rice"
+    # Moved into place when complete, so an interrupted clone is not taken for a checkout
+    mkdir -p "$(dirname "$RICE_DIR")"
+    partial="$(dirname "$RICE_DIR")/.$(basename "$RICE_DIR").partial"
+    rm -rf "$partial"
+    git clone "$GIT_BASE/rice.git" "$partial"
+    mv -T "$partial" "$RICE_DIR"
+fi
 
 # -------------------------------------------------------
 # 3. Wire together

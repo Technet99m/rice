@@ -1,6 +1,6 @@
 # quick-launch
 
-A lightweight app launcher with a built-in calculator, made with [Quickshell](https://quickshell.outfoxxed.me/). It replaces vicinae for launching apps and quick calculations, and follows the colors set by [theme-switch](https://github.com/Technet99m/theme-switch).
+A lightweight app launcher with a built-in calculator, made with [Quickshell](https://quickshell.outfoxxed.me/). It replaces vicinae for launching apps and quick calculations, and follows the colors set by [theme-switch](../theme-switch).
 
 It stays running with a hidden window and uses about 60 MB of memory (PSS). Vicinae's processes used about 160 MB on the same machine.
 
@@ -18,13 +18,7 @@ There is nothing to compile, and Quickshell is packaged for both Arch Linux and 
 
 ## Setup
 
-mybar's [bootstrap script](https://github.com/Technet99m/mybar#quick-setup-fresh-arch-machine) installs quick-launch with the rest of the rice. To install it on its own:
-
-```bash
-git clone https://github.com/Technet99m/quick-launch.git ~/dev/rice/quick-launch
-```
-
-Add this to the Hyprland Lua config:
+The [bootstrap script](../README.md#setup) installs quick-launch with the rest of the rice. Add this to the Hyprland Lua config:
 
 ```lua
 hl.on("hyprland.start", function()
@@ -116,7 +110,7 @@ quick-launch/
 ├── shell.qml              Entry point: global shortcut and IPC
 ├── Launcher.qml           Search window
 ├── AppStore.qml           App list, usage history, launching
-├── Theme.qml              Live theme colors
+├── Theme.qml              Live theme colors, a link to ../shared/Theme.qml
 ├── launch.sh              Systemd service: start, toggle, restart
 ├── lib/
 │   ├── apps.mjs           Desktop file parsing and visibility rules

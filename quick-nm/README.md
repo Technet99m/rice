@@ -61,6 +61,6 @@ The gateway and mask are previewed live as you type.
 
 ## Theme Integration
 
-`Theme.qml` reads colors from `~/.config/tc99m/current-theme` and reacts to changes live. This integrates with [tc99m theme switcher](https://github.com/Technet99m/theme-switch) — if you use it, colors update automatically across all components when you switch themes.
+`Theme.qml` reads colors from `~/.config/tc99m/current-theme` and reacts to changes live. This integrates with [theme-switch](../theme-switch) — if you use it, colors update automatically across all components when you switch themes.
 
 If you don't use tc99m, the theme manager is fully optional. The UI falls back to hardcoded defaults (`#c7bfff` / `#2f285f`) and you can customise them by editing the `primaryHex`, `surfaceHex` and `accentHex` properties at the top of `Theme.qml`.

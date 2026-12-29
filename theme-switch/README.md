@@ -15,13 +15,13 @@ Applies a theme's color palette across the entire desktop in one shot:
 - **Rofi** — launcher colors (`rofi/colors.rasi`, read fresh each launch)
 - **Kitty** — terminal accent colors via remote control (live reload all instances)
 - **Wallpaper** — switched via `awww` (or legacy `swww`) with a smooth transition
-- **[mybar](https://github.com/technet99m/mybar)** — restarted after applying (expected next to this repo as `../mybar`, override with `MYBAR_LAUNCH`)
+- **[mybar](../mybar)** — restarted after applying (override its launch script with `MYBAR_LAUNCH`)
 
 Apps whose config directory doesn't exist are skipped, so a partial setup still works.
 
 ## Dependencies
 
-The easiest way to install everything (including mybar and quick-nm) is mybar's [bootstrap script](https://github.com/technet99m/mybar#quick-setup-fresh-arch-machine).
+The easiest way to install everything is the [bootstrap script](../README.md#setup).
 
 - [QuickShell](https://quickshell.outfoxxed.me/) — shell UI framework (QML-based)
 - `qt6-5compat` — Qt5Compat.GraphicalEffects used by the picker

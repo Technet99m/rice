@@ -24,7 +24,6 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CURRENT_THEME_FILE="$HOME/.config/tc99m/current-theme"
 DEFAULT_THEME="$SCRIPT_DIR/themes/glass-purple.sh"
-# mybar is expected to be cloned next to theme-switch (see mybar/bootstrap.sh)
 MYBAR_LAUNCH="${MYBAR_LAUNCH:-$(dirname "$SCRIPT_DIR")/mybar/launch.sh}"
 
 find_bin() {
