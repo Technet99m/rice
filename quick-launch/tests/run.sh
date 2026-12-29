@@ -3,4 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ./scan-apps.sh
+./address.sh
 QT_QPA_PLATFORM=offscreen "${QT_BIN:-/usr/lib/qt6/bin}/qmltestrunner" -input . "$@"

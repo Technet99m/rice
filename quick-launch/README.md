@@ -9,9 +9,10 @@ It stays running with a hidden window and uses about 60 MB of memory (PSS). Vici
 - Hyprland
 - `quickshell`, `gawk`, `wl-clipboard`
 - `ttf-fira-sans` and `ttf-firacode-nerd`
+- To set addresses: `networkmanager`, `jq`, `python` and `libnotify`
 
 ```bash
-sudo pacman -S --needed quickshell gawk wl-clipboard ttf-fira-sans ttf-firacode-nerd
+sudo pacman -S --needed quickshell gawk wl-clipboard networkmanager jq python libnotify ttf-fira-sans ttf-firacode-nerd
 ```
 
 There is nothing to compile, and Quickshell is packaged for both Arch Linux and Arch Linux ARM (aarch64).
@@ -77,6 +78,15 @@ Functions: `sqrt cbrt abs exp ln log log2 sin cos tan asin acos atan deg rad flo
 
 Names such as `t3` or `7-zip` are treated as app searches. Start with `=` to force a calculation, for example `=pi`. Unit and currency conversion are not supported.
 
+### IP address
+
+Type an address with its prefix length, such as `192.168.1.50/24`, to set it on a network interface. There is one row for each connected Wi-Fi and for each Ethernet interface. `Enter` applies the change right away, and a notification shows the result.
+
+- The address is saved in the NetworkManager profile named in the row. For Wi-Fi, that is the current network.
+- An Ethernet interface without a cable gets the address when it connects.
+- The current gateway is kept if it is in the new network. Otherwise the first address of the network is used. The row shows which one.
+- DNS is set to 8.8.8.8 and 8.8.4.4, as in [quick-nm](../quick-nm), which also switches back to DHCP.
+
 ## How apps are found
 
 The rules match vicinae 0.31:
@@ -115,7 +125,11 @@ quick-launch/
 ├── lib/
 │   ├── apps.mjs           Desktop file parsing and visibility rules
 │   ├── search.mjs         Ranking
+│   ├── ipv4.mjs           Address parsing, a link to ../shared/ipv4.mjs
 │   └── calc.mjs           Calculator
-├── scripts/scan-apps.sh   Reads all desktop files in one pass
+├── scripts/
+│   ├── scan-apps.sh       Reads all desktop files in one pass
+│   ├── list-interfaces.sh Interfaces whose address can be set
+│   └── set-address.sh     Sets an address with quick-nm's script
 └── tests/
 ```

@@ -1,9 +1,10 @@
-// AppStore.qml — installed apps, usage history and launching
+// AppStore.qml — installed apps, usage history, launching and network addresses
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import "lib/apps.mjs" as Apps
+import "lib/ipv4.mjs" as Ipv4
 import "lib/search.mjs" as Search
 
 QtObject {
@@ -57,6 +58,49 @@ QtObject {
             command: _scope.concat(["--description=quick-launch clipboard", "--", "wl-copy", "--", text]),
             environment: _environment
         })
+    }
+
+    // Interfaces whose address can be set: { device, type, state, gateway, profile, name }
+    property var interfaces: []
+
+    // Takes about 0.3 s, so it only runs when an address is being typed
+    function refreshInterfaces() {
+        _interfaceList.running = true
+    }
+
+    // What setting the address on each interface would do
+    function addressChanges(text) {
+        const parsed = Ipv4.parseCidr(text)
+        return !parsed ? [] : interfaces.map(i => ({
+            interface: i, cidr: parsed.cidr, gateway: Ipv4.gatewayFor(parsed, i.gateway)
+        }))
+    }
+
+    // Outlives this process, and reports the result as a notification
+    function setAddress(change) {
+        Quickshell.execDetached({
+            command: _scope.concat(["--description=quick-launch address change", "--",
+                Quickshell.shellPath("scripts/set-address.sh"),
+                change.interface.device, change.interface.profile, change.cidr, change.gateway || "none"]),
+            environment: _environment
+        })
+    }
+
+    property string _lastInterfaces: ""
+
+    readonly property Process _interfaceList: Process {
+        command: [Quickshell.shellPath("scripts/list-interfaces.sh")]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // An unchanged list must not reset the selection
+                if (text === root._lastInterfaces) return
+                root._lastInterfaces = text
+                root.interfaces = text.split("\n").filter(line => line !== "").map(line => {
+                    const [device, type, state, gateway, profile, name] = line.split("\t")
+                    return { device, type, state, gateway, profile, name }
+                })
+            }
+        }
     }
 
     property string _lastScan: ""

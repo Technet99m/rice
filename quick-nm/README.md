@@ -61,6 +61,7 @@ bash scripts/scan-wifi.sh                          # rescan then list networks
 bash scripts/get-connections.sh                    # list active connections
 bash scripts/connect-wifi.sh "SSID" [password]    # connect to a network
 bash scripts/edit-connection.sh "Name" 192.168.1.10/24  # set static IP
+bash scripts/edit-connection.sh "Name" 192.168.1.10/24 192.168.1.254  # with a gateway other than the first address
 bash scripts/edit-connection.sh "Name" dhcp        # set DHCP
 bash scripts/rename-connection.sh "Old" "New"      # rename a connection
 ```
@@ -68,7 +69,7 @@ bash scripts/rename-connection.sh "Old" "New"      # rename a connection
 ## CIDR Notation
 
 When setting a static IP, enter the address in CIDR notation.
-Example: `192.168.44.15/24` → IP `192.168.44.15`, gateway `192.168.44.1`, mask `255.255.255.0`
+Example: `192.168.44.15/24` → IP `192.168.44.15`, gateway `192.168.44.1` (the first address of the network), mask `255.255.255.0`
 
 The gateway and mask are previewed live as you type.
 

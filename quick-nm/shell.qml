@@ -6,6 +6,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "ipv4.mjs" as Ipv4
 
 ShellRoot {
     id: root
@@ -157,16 +158,9 @@ ShellRoot {
 
     // ── Helper: compute CIDR preview text ─────────────────────────────────────
     function cidrPreview(cidr) {
-        const m = cidr.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/)
-        if (!m) return ""
-        const parts  = [+m[1], +m[2], +m[3], +m[4]]
-        const prefix = +m[5]
-        if (parts.some(p => p > 255) || prefix < 1 || prefix > 30) return ""
-        const maskN = (0xFFFFFFFF << (32 - prefix)) >>> 0
-        const mask  = [(maskN >>> 24) & 0xFF, (maskN >>> 16) & 0xFF, (maskN >>> 8) & 0xFF, maskN & 0xFF]
-        const net   = parts.map((p, i) => p & mask[i])
-        const gw    = [...net]; gw[3] = 1
-        return `IP: ${parts.join('.')}   Gateway: ${gw.join('.')}   Mask: ${mask.join('.')}`
+        const parsed = Ipv4.parseCidr(cidr)
+        if (!parsed) return ""
+        return `IP: ${parsed.address}   Gateway: ${parsed.gateway || "none"}   Mask: ${parsed.mask}`
     }
 
     // ── Color helpers ─────────────────────────────────────────────────────────

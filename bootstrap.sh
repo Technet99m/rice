@@ -34,7 +34,7 @@ DEPS=(
     # mybar click actions
     hyprlock pavucontrol blueman nm-connection-editor kitty
     # quick-launch
-    gawk wl-clipboard
+    gawk wl-clipboard libnotify
     # theme-switch
     awww imagemagick swaync
     # fonts

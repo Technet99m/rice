@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import "lib/calc.mjs" as Calc
+import "lib/ipv4.mjs" as Ipv4
 
 PanelWindow {
     id: root
@@ -20,7 +21,10 @@ PanelWindow {
 
     property bool shown: false
 
-    // The calculation first, if there is one, then matching apps
+    // Interfaces are listed once each time the window opens, when an address is typed
+    property bool _interfacesListed: false
+
+    // The calculation or address changes first, if there are any, then matching apps
     function results(text) {
         const answer = Calc.calculate(text)
         const forced = text.trim()[0] === "="
@@ -28,8 +32,15 @@ PanelWindow {
             kind: "app", title: app.name, detail: "", icon: app.icon, app: app
         }))
         if (answer)
-            rows.unshift({ kind: "answer", title: answer.display, detail: "Enter to copy", icon: "", value: answer.value })
-        return rows
+            rows.unshift({ kind: "answer", title: answer.display, detail: "Enter to copy", glyph: "\uf1ec", value: answer.value })
+        return store.addressChanges(text).map(change => ({
+            kind:   "address",
+            title:  "Set " + change.cidr + " on " + change.interface.device,
+            detail: change.interface.name + (change.interface.state === "unavailable" ? " (no cable)" : "")
+                + " · " + (change.gateway ? "gateway " + change.gateway : "no gateway"),
+            glyph:  change.interface.type === "wifi" ? "\uf1eb" : "\udb80\ude00",
+            change: change
+        })).concat(rows)
     }
 
     function open() {
@@ -37,6 +48,7 @@ PanelWindow {
         const target = monitor ? Quickshell.screens.find(s => s.name === monitor.name) : undefined
         if (target) screen = target
         store.refresh()
+        _interfacesListed = false
         input.clear()
         list.currentIndex = 0
         list.positionViewAtBeginning()
@@ -56,6 +68,7 @@ PanelWindow {
     function activate(row) {
         if (!row) return
         if (row.kind === "answer") store.copy(row.value)
+        else if (row.kind === "address") store.setAddress(row.change)
         else store.launch(row.app)
         // Last: closing empties the list, which destroys the row that was clicked
         close()
@@ -129,7 +142,13 @@ PanelWindow {
                 selectionColor:    root.theme.accent
                 selectedTextColor: root.theme.surface
 
-                onTextChanged: list.currentIndex = 0
+                onTextChanged: {
+                    list.currentIndex = 0
+                    if (!root._interfacesListed && Ipv4.startsLikeAddress(text)) {
+                        root._interfacesListed = true
+                        root.store.refreshInterfaces()
+                    }
+                }
 
                 Keys.onPressed: event => {
                     const ctrl = event.modifiers & Qt.ControlModifier
@@ -180,6 +199,7 @@ PanelWindow {
 
                 readonly property bool current:  ListView.isCurrentItem
                 readonly property bool isAnswer: modelData.kind === "answer"
+                readonly property string glyph:  modelData.glyph || ""
 
                 width:  ListView.view.width
                 height: root.rowHeight
@@ -193,20 +213,20 @@ PanelWindow {
 
                     Image {
                         anchors.fill: parent
-                        visible:      !row.isAnswer
+                        visible:      row.glyph === ""
                         asynchronous: true
                         sourceSize:   Qt.size(width, height)
                         source: {
                             const icon = row.modelData.icon
-                            if (row.isAnswer) return ""
+                            if (row.glyph !== "") return ""
                             if (icon[0] === "/") return "file://" + icon
                             return Quickshell.iconPath(icon, "application-x-executable")
                         }
                     }
                     Text {
                         anchors.centerIn: parent
-                        visible:        row.isAnswer
-                        text:           "\uf1ec"
+                        visible:        row.glyph !== ""
+                        text:           row.glyph
                         font.family:    "FiraCode Nerd Font Mono"
                         font.pixelSize: 20
                         color:          root.theme.accent
@@ -231,7 +251,10 @@ PanelWindow {
                 Text {
                     id: detail
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                    width:          Math.min(implicitWidth, 300)
                     text:           row.modelData.detail
+                    textFormat:     Text.PlainText
+                    elide:          Text.ElideRight
                     font.family:    "Fira Sans"
                     font.pixelSize: 12
                     color:          root.theme.a(root.theme.primary, 0.55)
