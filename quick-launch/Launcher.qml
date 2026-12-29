@@ -16,7 +16,7 @@ PanelWindow {
     readonly property int  maxRows:   8
     readonly property int  rowHeight: 44
     readonly property int  padding:   8
-    readonly property real bgOpacity: 0.80
+    readonly property real bgOpacity: 0.65
 
     property bool shown: false
 

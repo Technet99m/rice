@@ -27,6 +27,19 @@ bash launch.sh
 
 Or bind it to a keybinding in your compositor.
 
+The background is slightly transparent. To blur what is behind it, add this to the Hyprland Lua config:
+
+```lua
+hl.layer_rule({
+    name = "quick-nm-blur",
+    match = { namespace = "quick-nm" },
+    blur = true,
+    ignore_alpha = 0.6,
+})
+```
+
+`ignore_alpha` keeps the dimmed area around the window sharp. The opacity is `bgOpacity` at the top of `shell.qml`.
+
 ## Keyboard Shortcuts
 
 | Key | Action |

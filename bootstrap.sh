@@ -176,6 +176,12 @@ end)
 hl.bind("SUPER + N", hl.dsp.exec_cmd("$RICE_DIR/quick-nm/launch.sh"))
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("$RICE_DIR/mybar/reload.sh"))
 hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd("qs -p $RICE_DIR/theme-switch"))
+hl.layer_rule({
+    name = "quick-nm-blur",
+    match = { namespace = "quick-nm" },
+    blur = true,
+    ignore_alpha = 0.6,
+})
 
 EOF
     else
