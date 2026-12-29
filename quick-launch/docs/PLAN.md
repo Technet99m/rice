@@ -41,6 +41,5 @@ Settled by measurement or by reading vicinae 0.31.2:
 
 ## Open questions
 
-- Should a query typed in the wrong keyboard layout (`еуду` for `tele`) still match?
 - Are desktop actions, such as "New Private Window", worth adding?
 - Is unit conversion missed after a few weeks of use?

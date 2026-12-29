@@ -21,7 +21,9 @@ TestCase {
         app("Text Editor"),
         app("Visual Studio Code", ["TextEditor"]),
         app("T3 Code"),
-        app("Café")
+        app("Café"),
+        app("Qt Assistant"),
+        app("Пошта")
     ]
 
     function names(query, history) {
@@ -39,7 +41,12 @@ TestCase {
             { tag: "words in any order", query: "code visual", expected: "Visual Studio Code" },
             { tag: "keyword", query: "browser", expected: "Firefox" },
             { tag: "accents", query: "cafe", expected: "Café" },
-            { tag: "digit", query: "t3", expected: "T3 Code" }
+            { tag: "digit", query: "t3", expected: "T3 Code" },
+            { tag: "wrong layout", query: "еуду", expected: "Telegram" },
+            { tag: "wrong layout, capitals", query: "ЕУДУ", expected: "Telegram" },
+            { tag: "wrong layout, two words", query: "мі сщ", expected: "Visual Studio Code" },
+            { tag: "wrong layout, й", query: "йе", expected: "Qt Assistant" },
+            { tag: "Cyrillic name", query: "пош", expected: "Пошта" }
         ]
     }
 

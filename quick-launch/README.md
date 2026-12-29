@@ -18,8 +18,10 @@ There is nothing to compile, and Quickshell is packaged for both Arch Linux and 
 
 ## Setup
 
+mybar's [bootstrap script](https://github.com/Technet99m/mybar#quick-setup-fresh-arch-machine) installs quick-launch with the rest of the rice. To install it on its own:
+
 ```bash
-git clone git@github.com:Technet99m/quick-launch.git ~/dev/rice/quick-launch
+git clone https://github.com/Technet99m/quick-launch.git ~/dev/rice/quick-launch
 ```
 
 Add this to the Hyprland Lua config:
@@ -52,6 +54,8 @@ Run `launch.sh restart` after changing or pulling the code. Quick-launch does no
 | `Esc` or a click outside | Close |
 
 With an empty search field, the list shows the most used apps first.
+
+App searches typed on the Ukrainian layout by mistake still work: `еуду` finds the same apps as `tele`.
 
 ### Calculator
 
