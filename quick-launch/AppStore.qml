@@ -63,13 +63,19 @@ QtObject {
     // Interfaces whose address can be set: { device, type, state, gateway, profile, name }
     property var interfaces: []
 
-    // Takes about 0.3 s, so it only runs when an address is being typed
+    // Takes about 0.3 s, so it only runs when an address or "dhcp" is being typed
     function refreshInterfaces() {
         _interfaceList.running = true
     }
 
-    // What setting the address on each interface would do
+    function wantsInterfaces(text) {
+        return Ipv4.startsLikeAddress(text) || Search.toUsLayout(text).trim().startsWith("dh")
+    }
+
+    // What setting the address, or DHCP, on each interface would do
     function addressChanges(text) {
+        if (Search.toUsLayout(text).trim() === "dhcp")
+            return interfaces.map(i => ({ interface: i, cidr: "dhcp", gateway: "" }))
         const parsed = Ipv4.parseCidr(text)
         return !parsed ? [] : interfaces.map(i => ({
             interface: i, cidr: parsed.cidr, gateway: Ipv4.gatewayFor(parsed, i.gateway)

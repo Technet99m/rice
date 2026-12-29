@@ -68,6 +68,16 @@ MODIFY=false check "$modify 10.0.0.2/24 ipv4.gateway 10.0.0.1 $dns
 notify -a quick-launch -u critical Could not set 10.0.0.2/24 on eth0 Error: \"no\" permission" \
     eth0 u-1 10.0.0.2/24 10.0.0.1
 
+auto='connection modify u-1 ipv4.method auto ipv4.addresses  ipv4.gateway  ipv4.dns '
+ADDRESS="10.0.0.9/8 | 192.168.1.70/26" check "$auto
+connection up u-1
+notify -a quick-launch eth0 uses DHCP Address: 10.0.0.9/8, 192.168.1.70/26" eth0 u-1 dhcp
+check "$auto
+connection up u-1
+notify -a quick-launch DHCP saved for eth0 It gets an address when it connects." eth0 u-1 dhcp
+MODIFY=false check "$auto
+notify -a quick-launch -u critical Could not set DHCP on eth0 Error: \"no\" permission" eth0 u-1 dhcp
+
 # Without a gateway argument, as quick-nm calls it
 : > "$LOG"
 bash ../quick-nm/scripts/edit-connection.sh u-1 192.168.1.70/26 | jq -e '.gateway == "192.168.1.65"' >/dev/null

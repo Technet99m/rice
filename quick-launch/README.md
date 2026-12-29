@@ -85,7 +85,9 @@ Type an address with its prefix length, such as `192.168.1.50/24`, to set it on 
 - The address is saved in the NetworkManager profile named in the row. For Wi-Fi, that is the current network.
 - An Ethernet interface without a cable gets the address when it connects.
 - The current gateway is kept if it is in the new network. Otherwise the first address of the network is used. The row shows which one.
-- DNS is set to 8.8.8.8 and 8.8.4.4, as in [quick-nm](../quick-nm), which also switches back to DHCP.
+- DNS is set to 8.8.8.8 and 8.8.4.4, as in [quick-nm](../quick-nm).
+
+Type `dhcp` to switch an interface back to an automatic address.
 
 ## How apps are found
 

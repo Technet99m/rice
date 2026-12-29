@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import "lib/calc.mjs" as Calc
-import "lib/ipv4.mjs" as Ipv4
 
 PanelWindow {
     id: root
@@ -21,7 +20,7 @@ PanelWindow {
 
     property bool shown: false
 
-    // Interfaces are listed once each time the window opens, when an address is typed
+    // Interfaces are listed once each time the window opens, when an address or "dhcp" is typed
     property bool _interfacesListed: false
 
     // The calculation or address changes first, if there are any, then matching apps
@@ -35,9 +34,9 @@ PanelWindow {
             rows.unshift({ kind: "answer", title: answer.display, detail: "Enter to copy", glyph: "\uf1ec", value: answer.value })
         return store.addressChanges(text).map(change => ({
             kind:   "address",
-            title:  "Set " + change.cidr + " on " + change.interface.device,
+            title:  (change.cidr === "dhcp" ? "Use DHCP" : "Set " + change.cidr) + " on " + change.interface.device,
             detail: change.interface.name + (change.interface.state === "unavailable" ? " (no cable)" : "")
-                + " · " + (change.gateway ? "gateway " + change.gateway : "no gateway"),
+                + (change.cidr === "dhcp" ? "" : " · " + (change.gateway ? "gateway " + change.gateway : "no gateway")),
             glyph:  change.interface.type === "wifi" ? "\uf1eb" : "\udb80\ude00",
             change: change
         })).concat(rows)
@@ -144,7 +143,7 @@ PanelWindow {
 
                 onTextChanged: {
                     list.currentIndex = 0
-                    if (!root._interfacesListed && Ipv4.startsLikeAddress(text)) {
+                    if (!root._interfacesListed && root.store.wantsInterfaces(text)) {
                         root._interfacesListed = true
                         root.store.refreshInterfaces()
                     }
