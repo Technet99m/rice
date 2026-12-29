@@ -3,9 +3,10 @@
 # app's folder. A copy in place of a link would miss later changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for app in mybar quick-launch quick-nm; do
-    if [ "$(readlink "$app/Theme.qml")" != ../shared/Theme.qml ]; then
-        echo "$app/Theme.qml is not a link to ../shared/Theme.qml"
+for link in {mybar,quick-launch,quick-nm}/Theme.qml {quick-launch/lib,quick-nm}/ipv4.mjs; do
+    shared="shared/$(basename "$link")"
+    if [ ! -L "$link" ] || [ ! "$link" -ef "$shared" ]; then
+        echo "$link is not a link to $shared"
         exit 1
     fi
 done

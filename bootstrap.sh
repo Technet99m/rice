@@ -34,7 +34,7 @@ DEPS=(
     # mybar click actions
     hyprlock pavucontrol blueman nm-connection-editor kitty
     # quick-launch
-    gawk wl-clipboard
+    gawk wl-clipboard libnotify
     # theme-switch
     awww imagemagick swaync
     # fonts
@@ -176,6 +176,12 @@ end)
 hl.bind("SUPER + N", hl.dsp.exec_cmd("$RICE_DIR/quick-nm/launch.sh"))
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("$RICE_DIR/mybar/reload.sh"))
 hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd("qs -p $RICE_DIR/theme-switch"))
+hl.layer_rule({
+    name = "quick-nm-blur",
+    match = { namespace = "quick-nm" },
+    blur = true,
+    ignore_alpha = 0.1,
+})
 
 EOF
     else

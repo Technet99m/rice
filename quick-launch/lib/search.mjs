@@ -10,7 +10,7 @@ const UKRAINIAN = "йцукенгшщзхїфівапролджєячсмить�
 const US = "qwertyuiop[]asdfghjkl;'zxcvbnm,.\\"
 
 // What the same key presses type on the US layout: "еуду" → "tele"
-function toUsLayout(text) {
+export function toUsLayout(text) {
     return text.toLowerCase().replace(/[а-яіїєґ]/g, c => {
         const key = UKRAINIAN.indexOf(c)
         return key === -1 ? c : US[key]

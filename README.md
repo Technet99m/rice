@@ -5,7 +5,7 @@ My Hyprland desktop, built with [Quickshell](https://quickshell.outfoxxed.me/). 
 | App | What it does |
 |-----|--------------|
 | [mybar](mybar) | Status bar |
-| [quick-launch](quick-launch) | App launcher with a calculator |
+| [quick-launch](quick-launch) | App launcher with a calculator, also sets IP addresses |
 | [quick-nm](quick-nm) | Network manager |
 | [theme-switch](theme-switch) | Theme picker, applies colors and wallpaper across the desktop |
 
@@ -34,7 +34,10 @@ It is safe to run again: it only does what is still missing, and leaves an exist
 
 ## Shared files
 
-`shared/Theme.qml` loads the theme colors. mybar, quick-launch and quick-nm each have a link to it, because Quickshell can't import files from outside an app's own folder.
+- `shared/Theme.qml` loads the theme colors for mybar, quick-launch and quick-nm.
+- `shared/ipv4.mjs` parses addresses for quick-launch and quick-nm.
+
+Each app has a link to the files it uses, because Quickshell can't import files from outside an app's own folder.
 
 theme-switch writes the path of the active theme to `~/.config/tc99m/current-theme`, and `Theme.qml` watches that file.
 

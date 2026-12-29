@@ -23,7 +23,7 @@ Item {
 
     // ── Network ───────────────────────────────────────────────────────────────
     readonly property string networkWifi:         "\uf1eb"
-    readonly property string networkEthernet:     "\uf796"
+    readonly property string networkEthernet:     "\udb80\ude00"
     readonly property string networkDisconnected: "\uf127"   // chain-broken
     readonly property int    networkSize:         22
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Edit an nmcli connection's IP configuration.
-# Usage: edit-connection.sh <connection-name> <cidr|dhcp>
+# Usage: edit-connection.sh <connection-name or UUID> <cidr|dhcp> [gateway|none]
+#   Without a gateway, the first address of the network is used.
 #   cidr example: edit-connection.sh "Wired connection 1" 192.168.44.15/24
 #   dhcp example: edit-connection.sh "Wired connection 1" dhcp
 # Output JSON: {"success":bool,"message":"...","ip":"...","gateway":"...","mask":"..."}
@@ -10,7 +11,7 @@ conn="$1"
 mode="$2"
 
 if [ -z "$conn" ] || [ -z "$mode" ]; then
-    echo '{"success":false,"message":"Usage: edit-connection.sh <name> <cidr|dhcp>"}'
+    echo '{"success":false,"message":"Usage: edit-connection.sh <name> <cidr|dhcp> [gateway|none]"}'
     exit 1
 fi
 
@@ -44,30 +45,25 @@ if ! echo "$mode" | grep -qE '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/[0
 fi
 
 # Compute gateway and mask via Python
-parsed=$(python3 - "$mode" <<'PYEOF'
-import sys, json
+parsed=$(python3 - "$mode" "$3" <<'PYEOF'
+import sys, json, ipaddress
 
-cidr = sys.argv[1]
 try:
-    ip_str, prefix_str = cidr.split('/')
-    prefix = int(prefix_str)
-    parts  = [int(x) for x in ip_str.split('.')]
-    assert len(parts) == 4 and all(0 <= p <= 255 for p in parts) and 0 < prefix <= 30
+    host = ipaddress.IPv4Interface(sys.argv[1])
+    net  = host.network
+    assert 0 < net.prefixlen <= 30 and host.ip not in (net[0], net[-1])
 except Exception as e:
     print(json.dumps({"error": str(e)}))
     sys.exit(1)
 
-mask_n = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
-mask   = [(mask_n >> (24 - i * 8)) & 0xFF for i in range(4)]
-net    = [parts[i] & mask[i] for i in range(4)]
-gw     = net[:]
-gw[3]  = 1
+# The first address of the network, unless that is the host itself
+gateway = sys.argv[2] or ("none" if host.ip == net[1] else str(net[1]))
 
 print(json.dumps({
-    "ip":      ip_str,
-    "prefix":  prefix,
-    "mask":    '.'.join(str(x) for x in mask),
-    "gateway": '.'.join(str(x) for x in gw),
+    "ip":      str(host.ip),
+    "prefix":  net.prefixlen,
+    "mask":    str(net.netmask),
+    "gateway": "" if gateway == "none" else gateway,
 }))
 PYEOF
 )
@@ -98,4 +94,4 @@ nmcli connection up "$conn" &>/dev/null
 ip_esc=$(echo "$ip"      | sed 's/"/\\"/g')
 gw_esc=$(echo "$gateway" | sed 's/"/\\"/g')
 mask_esc=$(echo "$mask"  | sed 's/"/\\"/g')
-echo "{\"success\":true,\"message\":\"Applied $mode — gateway: $gw_esc\",\"ip\":\"$ip_esc\",\"gateway\":\"$gw_esc\",\"mask\":\"$mask_esc\"}"
+echo "{\"success\":true,\"message\":\"Applied $mode — gateway: ${gw_esc:-none}\",\"ip\":\"$ip_esc\",\"gateway\":\"$gw_esc\",\"mask\":\"$mask_esc\"}"
