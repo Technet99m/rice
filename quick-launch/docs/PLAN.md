@@ -15,7 +15,8 @@ currency rates and unit conversion.
 - **Quickshell (QML)**, like mybar, quick-nm and theme-switch. There is nothing to
   compile, and Quickshell is packaged in `extra` for both architectures.
 - **Plain JavaScript modules** for app parsing, search and the calculator. QML loads
-  them directly and `bun test` runs the same files. QML can't load TypeScript.
+  them directly, and `qmltestrunner` tests them in the same engine. QML can't load
+  TypeScript.
 - **Bash + gawk** to read desktop files in one pass.
 
 Settled by measurement or by reading vicinae 0.31.2:
