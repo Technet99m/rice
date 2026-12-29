@@ -1,0 +1,8 @@
+# Quickshell cache
+.qmlc/
+*.qmlc
+.claude/
+node_modules/
+# Logs
+*.log
+*.qslog
