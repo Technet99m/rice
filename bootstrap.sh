@@ -180,7 +180,7 @@ hl.layer_rule({
     name = "quick-nm-blur",
     match = { namespace = "quick-nm" },
     blur = true,
-    ignore_alpha = 0.6,
+    ignore_alpha = 0.1,
 })
 
 EOF

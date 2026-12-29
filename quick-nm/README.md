@@ -34,11 +34,11 @@ hl.layer_rule({
     name = "quick-nm-blur",
     match = { namespace = "quick-nm" },
     blur = true,
-    ignore_alpha = 0.6,
+    ignore_alpha = 0.1,
 })
 ```
 
-`ignore_alpha` keeps the dimmed area around the window sharp. The opacity is `bgOpacity` at the top of `shell.qml`.
+The opacity is `bgOpacity` at the top of `shell.qml`.
 
 ## Keyboard Shortcuts
 

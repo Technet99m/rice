@@ -12,7 +12,6 @@ ShellRoot {
 
     // ── Theme ──────────────────────────────────────────────────────────────────
     Theme { id: theme }
-    // Above the dim overlay's 0.55, so a blur rule can tell the card from the overlay
     readonly property real bgOpacity: 0.65
 
     // ── State ──────────────────────────────────────────────────────────────────
@@ -194,18 +193,7 @@ ShellRoot {
         exclusiveZone: -1
         color: "transparent"
 
-        // ── Dim overlay (click to close) ──────────────────────────────────────
-        // A thick border around the card and not a full rectangle, which would darken
-        // what shows through the card. It reaches 1 px under the card's edge.
-        Rectangle {
-            anchors.centerIn: card
-            width:  card.width  - 2 + 2 * border.width
-            height: card.height - 2 + 2 * border.width
-            radius: card.radius - 1 + border.width
-            color:  "transparent"
-            border.color: Qt.rgba(0, 0, 0, 0.55)
-            border.width: Math.max(win.width, win.height)
-        }
+        // Click outside the card to close
         MouseArea {
             anchors.fill: parent
             onClicked: Qt.quit()
@@ -225,7 +213,7 @@ ShellRoot {
 
             Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-            // Prevent dim-bg from catching clicks on the card
+            // Keep clicks on the card from closing the window
             MouseArea { anchors.fill: parent }
 
             Column {
