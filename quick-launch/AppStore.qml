@@ -13,8 +13,15 @@ QtObject {
     property var terminal: null
     property var history:  ({})
 
-    // On a uwsm session, apps run in their own systemd unit, as vicinae does
-    property var launchPrefix: []
+    // Launched processes get their own systemd scope. Inside quick-launch's service they
+    // would be stopped with it, or keep it from starting again.
+    readonly property var _scope: ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--"]
+
+    // On a uwsm session, uwsm makes the scope, as with vicinae
+    property var launchPrefix: _scope
+
+    // Set for quick-launch only, see launch.sh
+    readonly property var _environment: ({ QS_DISABLE_CRASH_HANDLER: null })
 
     readonly property string _home: Quickshell.env("HOME")
 
@@ -34,13 +41,17 @@ QtObject {
             console.warn("No terminal emulator found to run " + app.id)
             return
         }
-        Quickshell.execDetached({ command: command, workingDirectory: app.workingDirectory || _home })
+        Quickshell.execDetached({
+            command: command,
+            environment: _environment,
+            workingDirectory: app.workingDirectory || _home
+        })
         history = Search.recordLaunch(history, app.key, Math.floor(Date.now() / 1000))
         _historyFile.setText(JSON.stringify(history))
     }
 
     function copy(text) {
-        Quickshell.execDetached(["wl-copy", "--", text])
+        Quickshell.execDetached({ command: _scope.concat(["wl-copy", "--", text]), environment: _environment })
     }
 
     property string _lastScan: ""

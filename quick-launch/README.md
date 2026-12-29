@@ -91,7 +91,7 @@ The rules match vicinae 0.31:
 - `Hidden`, `NoDisplay`, `OnlyShowIn`, `NotShowIn` and `TryExec` decide whether an app is shown.
 - Names and keywords use the system language. The untranslated name is searchable too.
 - `Terminal=true` apps open in the terminal chosen by `xdg-terminals.list`, or else in the first one installed.
-- On a uwsm session, apps are started through `uwsm-app`.
+- On a uwsm session, apps are started through `uwsm-app`. Otherwise `systemd-run` gives each app its own scope.
 
 Apps are scanned again each time the window opens, so new apps appear without a restart.
 
