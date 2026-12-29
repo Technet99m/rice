@@ -5,6 +5,18 @@ const USAGE_WEIGHT = 6
 const KEYWORD_WEIGHT = 0.6
 const DAY = 86400
 
+// The same keys on the Ukrainian and US layouts
+const UKRAINIAN = "йцукенгшщзхїфівапролджєячсмитьбюґ"
+const US = "qwertyuiop[]asdfghjkl;'zxcvbnm,.\\"
+
+// What the same key presses type on the US layout: "еуду" → "tele"
+function toUsLayout(text) {
+    return text.toLowerCase().replace(/[а-яіїєґ]/g, c => {
+        const key = UKRAINIAN.indexOf(c)
+        return key === -1 ? c : US[key]
+    })
+}
+
 function normalize(text) {
     return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
 }
@@ -48,7 +60,8 @@ export function usageScore(visit, now) {
     return Math.min(25, frequency + 10 * Math.exp(-days / 30)) / 25
 }
 
-function scoreApp(app, words, query) {
+function scoreApp(app, query) {
+    const words = query.split(" ")
     const names = [normalize(app.name), normalize(app.originalName)]
     const keywords = app.keywords.concat(app.genericName).map(normalize)
     const best = part => Math.max(
@@ -67,10 +80,15 @@ function scoreApp(app, words, query) {
 
 // history: { appKey: { visit_count, last_visited_at } }, now: unix seconds
 export function search(apps, text, history, now) {
-    const query = normalize(text.trim()).replace(/\s+/g, " ")
-    const words = query.split(" ")
+    const typed = text.trim().replace(/\s+/g, " ")
+    const query = normalize(typed)
+    // Converted before normalize(), which would turn "й" into "и"
+    const converted = normalize(toUsLayout(typed))
+    const score = app => converted === query
+        ? scoreApp(app, query)
+        : Math.max(scoreApp(app, query), scoreApp(app, converted))
     return apps
-        .map(app => ({ app: app, score: query === "" ? 1 : scoreApp(app, words, query) }))
+        .map(app => ({ app: app, score: query === "" ? 1 : score(app) }))
         .filter(result => result.score > 0)
         .map(result => ({
             app: result.app,
