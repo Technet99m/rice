@@ -16,9 +16,10 @@ running() {
 }
 
 # Whether the service belongs to the caller's Hyprland session. Without uwsm, systemd
-# does not notice a logout, so a new login can find the service of the old one.
+# does not notice a logout, so a new login can find the service of the old one. A caller
+# whose own session is gone, such as an old tmux server, must not replace the service.
 same_session() {
-    [ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] ||
+    [ ! -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ] ||
         [[ " $(systemctl --user show -P Environment "$UNIT") " == *" HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE "* ]]
 }
 

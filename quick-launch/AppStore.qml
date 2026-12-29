@@ -14,11 +14,12 @@ QtObject {
     property var history:  ({})
 
     // Launched processes get their own systemd scope. Inside quick-launch's service they
-    // would be stopped with it, or keep it from starting again.
-    readonly property var _scope: ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--"]
+    // would be stopped with it, or keep it from starting again. By default, systemd-run
+    // replaces $NAME in the arguments.
+    readonly property var _scope: ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--expand-environment=no"]
 
     // On a uwsm session, uwsm makes the scope, as with vicinae
-    property var launchPrefix: _scope
+    property var launchPrefix: _scope.concat("--")
 
     // Set for quick-launch only, see launch.sh
     readonly property var _environment: ({ QS_DISABLE_CRASH_HANDLER: null })
@@ -51,7 +52,11 @@ QtObject {
     }
 
     function copy(text) {
-        Quickshell.execDetached({ command: _scope.concat(["wl-copy", "--", text]), environment: _environment })
+        // The default description is the command line, which would put the text in the journal
+        Quickshell.execDetached({
+            command: _scope.concat(["--description=quick-launch clipboard", "--", "wl-copy", "--", text]),
+            environment: _environment
+        })
     }
 
     property string _lastScan: ""
