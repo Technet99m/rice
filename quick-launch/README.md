@@ -41,9 +41,18 @@ hl.layer_rule({
 })
 ```
 
-`launch.sh` without arguments toggles the window and starts quick-launch if it isn't running, so it also works as a key binding. The global shortcut opens faster because it starts no process.
+`launch.sh start` runs quick-launch as a systemd user service, which restarts it after a crash. It does nothing if the service is already running.
 
-Run `launch.sh restart` after changing or pulling the code. Quick-launch does not reload itself.
+| Command | Action |
+|---------|--------|
+| `launch.sh restart` | Apply changed or pulled code. Quick-launch does not reload itself. |
+| `systemctl --user status quick-launch` | Show whether it is running |
+| `systemctl --user stop quick-launch` | Stop it until the next `launch.sh start` or login |
+| `journalctl --user -u quick-launch` | Show its log |
+
+There is no unit file to install or enable. `launch.sh` creates the service with the environment it was started in, because launched apps need the variables set in the Hyprland config. A changed variable applies after the next login.
+
+`launch.sh` without arguments toggles the window and starts quick-launch if it isn't running, so it also works as a key binding. The global shortcut opens faster because it starts no process.
 
 ## Usage
 
@@ -108,7 +117,7 @@ quick-launch/
 ├── Launcher.qml           Search window
 ├── AppStore.qml           App list, usage history, launching
 ├── Theme.qml              Live theme colors
-├── launch.sh              start, toggle, restart
+├── launch.sh              Systemd service: start, toggle, restart
 ├── lib/
 │   ├── apps.mjs           Desktop file parsing and visibility rules
 │   ├── search.mjs         Ranking
