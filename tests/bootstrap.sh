@@ -59,6 +59,8 @@ grep -q '^install .*quickshell' "$LOG"
 grep -qx 'install wlogout' "$LOG"
 [ "$(grep -cx apply "$LOG")" = 1 ]
 [ "$(tail -1 "$LOG")" = "quick-launch start" ]
+grep -qx 'bindni = , code:64, global, mybar:vitals-left' "$tmp/out"
+grep -qx 'bindni = , code:108, global, mybar:vitals-right' "$tmp/out"
 
 state > "$tmp/before"
 : > "$LOG"
@@ -69,8 +71,15 @@ diff "$tmp/before" "$tmp/after"
 [ "$(cat "$LOG")" = "quick-launch start" ]
 
 # A bar that is not running is started again
+config="$tmp/home/.config/hypr/hyprland.lua"
+echo '-- theme-switch/apply.sh' > "$config"
 rm "$BAR"
 run
 grep -qx apply "$LOG"
+grep '^hl.bind.*mybar:vitals-' "$tmp/out" >> "$config"
+grep -q 'code:64.*vitals-left.*non_consuming = true, ignore_mods = true' "$config"
+grep -q 'code:108.*vitals-right.*non_consuming = true, ignore_mods = true' "$config"
+run
+! grep -q 'mybar:vitals-' "$tmp/out" || exit 1
 
 echo "Bootstrap checks passed"

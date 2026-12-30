@@ -98,4 +98,5 @@ for helper in paru yay; do
     run check-updates | jq -e '.packages == ["linux","aur-pkg"] and .text == "2"'
     [[ $(run check-updates --install) == "-- $helper" ]]
 done
+python3 -B -m unittest discover -s tests
 echo "Status checks passed"

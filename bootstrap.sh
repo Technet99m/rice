@@ -196,6 +196,22 @@ EOF
     fi
 fi
 
+# Existing installs may already start mybar without its Alt bindings.
+if ! grep -rqs "mybar:vitals-left" "$HOME/.config/hypr" || ! grep -rqs "mybar:vitals-right" "$HOME/.config/hypr"; then
+    say "Add these bindings to Hyprland to expand mybar's memory widget while holding Alt:"
+    if [ -f "$HOME/.config/hypr/hyprland.lua" ]; then
+        cat <<'EOF'
+hl.bind("code:64", hl.dsp.global("mybar:vitals-left"), { non_consuming = true, ignore_mods = true })
+hl.bind("code:108", hl.dsp.global("mybar:vitals-right"), { non_consuming = true, ignore_mods = true })
+EOF
+    else
+        cat <<'EOF'
+bindni = , code:64, global, mybar:vitals-left
+bindni = , code:108, global, mybar:vitals-right
+EOF
+    fi
+fi
+
 # Separate from the check above: older setups have the rice but not quick-launch
 if grep -rqs "quick-launch/launch.sh" "$HOME/.config/hypr"; then
     say "Hyprland config already starts quick-launch"

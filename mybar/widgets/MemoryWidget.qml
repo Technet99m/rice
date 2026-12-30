@@ -5,11 +5,13 @@ import QtQuick
 Item {
     id: root
     required property var theme
+    required property bool expanded
+    required property real availableWidth
 
-    implicitWidth:  label.implicitWidth + 24
+    implicitWidth:  expanded ? Math.max(0, Math.min(availableWidth, 464)) : label.implicitWidth + 24
     implicitHeight: parent.height
 
-    readonly property string _value: SystemStatus.memory.value.text ?? "..."
+    readonly property string _value: SystemStatus.vitals.text ?? "..."
     readonly property var    _procs: SystemStatus.processes.value
 
     readonly property real _maxPct: _procs.length > 0 ? Math.max(..._procs.map(p => p.pct)) : 1
@@ -34,12 +36,24 @@ Item {
 
     Text {
         id: label
+        visible: !root.expanded
         anchors.centerIn: parent
         text:           root._value
         font.family:    "Fira Sans"
         font.pixelSize: 13
         font.weight:    Font.DemiBold
         color:          theme.a(theme.primary, 0.90)
+    }
+
+    Loader {
+        anchors.centerIn: parent
+        active: root.expanded
+        width: Math.max(0, root.width - 20)
+        height: 24
+        sourceComponent: Vitals {
+            theme: root.theme
+            history: SystemStatus.history
+        }
     }
 
     // ── Hover ─────────────────────────────────────────────────────────────────
