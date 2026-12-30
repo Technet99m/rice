@@ -55,3 +55,22 @@ class VitalsTest(TestCase):
         second = next(self.readings)
         self.assertEqual(second["down"], 0)
         self.assertEqual(second["up"], 0)
+
+    @patch("scripts.vitals.time.monotonic", side_effect=[10, 11, 12, 13])
+    def test_missing_counters_leave_ram_live_and_reset_baselines(self, clock):
+        next(self.readings)
+        (self.proc / "net/dev").unlink()
+        (self.proc / "stat").unlink()
+        (self.proc / "meminfo").write_text("MemTotal: 100 kB\nMemAvailable: 40 kB\n")
+        missing = next(self.readings)
+        self.assertEqual(missing["ram"], 60)
+        self.assertIsNone(missing["cpu"])
+        self.assertIsNone(missing["down"])
+
+        self.network(eth0=(20000, 30000))
+        (self.proc / "stat").write_text("cpu 200 0 20 180 0 0 0 0 0 0\n")
+        recovered = next(self.readings)
+        self.assertIsNone(recovered["cpu"])
+        self.assertEqual(recovered["down"], 0)
+        self.network(eth0=(20100, 30000))
+        self.assertEqual(next(self.readings)["down"], 100)

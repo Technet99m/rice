@@ -8,7 +8,8 @@ Item {
     required property bool expanded
     required property real availableWidth
 
-    implicitWidth:  expanded ? Math.max(0, Math.min(availableWidth, 464)) : label.implicitWidth + 24
+    readonly property real collapsedWidth: label.implicitWidth + 24
+    implicitWidth:  expanded ? Math.max(0, Math.min(availableWidth, 464)) : collapsedWidth
     implicitHeight: parent.height
 
     readonly property string _value: SystemStatus.vitals.text ?? "..."
@@ -56,14 +57,14 @@ Item {
         }
     }
 
-    // ── Hover ─────────────────────────────────────────────────────────────────
-    HoverHandler {
-        onHoveredChanged: {
-            if (hovered) {
-                memTip.show()
-            } else {
-                memTip.hide()
-            }
+    // Expanding under the pointer should not open the process popup.
+    Item {
+        id: ramHover
+        width: Math.min(root.width, root.collapsedWidth)
+        height: root.height
+
+        HoverHandler {
+            onHoveredChanged: hovered ? memTip.show() : memTip.hide()
         }
     }
 
@@ -71,7 +72,7 @@ Item {
     TooltipContainer {
         id: memTip
         theme:      root.theme
-        targetItem: root
+        targetItem: ramHover
 
 
         Column {

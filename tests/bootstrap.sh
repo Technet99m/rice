@@ -76,9 +76,13 @@ echo '-- theme-switch/apply.sh' > "$config"
 rm "$BAR"
 run
 grep -qx apply "$LOG"
-grep '^hl.bind.*mybar:vitals-' "$tmp/out" >> "$config"
-grep -q 'code:64.*vitals-left.*non_consuming = true, ignore_mods = true' "$config"
-grep -q 'code:108.*vitals-right.*non_consuming = true, ignore_mods = true' "$config"
+grep '^hl.bind.*code:64.*mybar:vitals-left' "$tmp/out" >> "$config"
+run
+! grep -q 'mybar:vitals-left' "$tmp/out" || exit 1
+grep '^hl.bind.*code:108.*mybar:vitals-right' "$tmp/out" >> "$config"
+for flag in non_consuming ignore_mods; do
+    [ "$(grep -c "$flag = true" "$config")" = 2 ]
+done
 run
 ! grep -q 'mybar:vitals-' "$tmp/out" || exit 1
 

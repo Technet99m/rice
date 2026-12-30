@@ -13,7 +13,7 @@ def cpu_ticks(proc):
 
 
 def temperature(thermal):
-    for zone in thermal.glob("thermal_zone*"):
+    for zone in sorted(thermal.glob("thermal_zone*")):
         try:
             sensor = (zone / "type").read_text().strip()
             if sensor in (
@@ -50,33 +50,48 @@ def network(proc, devices):
     return counters
 
 
+def rates(current, previous, elapsed):
+    if elapsed <= 0:
+        return None, None
+    down = up = 0
+    for name in current.keys() & previous.keys():
+        rx, tx = current[name]
+        old_rx, old_tx = previous[name]
+        down += max(0, rx - old_rx)
+        up += max(0, tx - old_tx)
+    return round(down / elapsed), round(up / elapsed)
+
+
 def samples(proc=Path("/proc"), sys=Path("/sys/class")):
     previous = {}
     last_total = last_idle = last_time = 0
     while True:
         now = time.monotonic()
-        total, idle = cpu_ticks(proc)
-        current = network(proc, sys / "net")
         ram, text = memory(proc)
+        # A blocked counter must not interrupt RAM reporting. Drop its baseline
+        # so recovery doesn't turn the missed samples into a spike.
+        try:
+            total, idle = cpu_ticks(proc)
+        except OSError:
+            total = idle = 0
         cpu = None
         if last_total and total > last_total:
             busy = 1 - (idle - last_idle) / (total - last_total)
             cpu = round(100 * max(0, min(1, busy)))
 
-        down = up = 0
-        for name in current.keys() & previous.keys():
-            rx, tx = current[name]
-            old_rx, old_tx = previous[name]
-            down += max(0, rx - old_rx)
-            up += max(0, tx - old_tx)
-        elapsed = now - last_time
+        try:
+            current = network(proc, sys / "net")
+            down, up = rates(current, previous, now - last_time)
+        except OSError:
+            current = {}
+            down = up = None
         yield {
             "text": text,
             "cpu": cpu,
             "temp": temperature(sys / "thermal"),
             "ram": ram,
-            "down": round(down / elapsed),
-            "up": round(up / elapsed),
+            "down": down,
+            "up": up,
         }
         previous = current
         last_total, last_idle, last_time = total, idle, now

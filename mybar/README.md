@@ -84,7 +84,7 @@ bindni = , code:64, global, mybar:vitals-left
 bindni = , code:108, global, mybar:vitals-right
 ```
 
-The bar samples once a second and keeps 30 seconds of history. Network rates count physical interfaces to avoid counting VPN traffic twice. Narrow screens use a two-line readout.
+The bar samples once a second and keeps 30 seconds of history. The CPU graph scales to recent activity and highlights readings above 80%. Network rates count physical interfaces to avoid counting VPN traffic twice. Narrow screens use a two-line readout that shows only RAM and CPU when space is especially tight.
 
 ## Defaults and customization
 

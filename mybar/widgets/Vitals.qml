@@ -15,8 +15,10 @@ Item {
     readonly property bool compact: width < 240
 
     function rate(bytes) {
+        if (bytes == null)
+            return "–"
         const units = ["B/s", "KiB/s", "MiB/s", "GiB/s"]
-        let value = bytes ?? 0
+        let value = bytes
         let unit = 0
         while (value >= 1024 && unit < units.length - 1) {
             value /= 1024
@@ -46,19 +48,20 @@ Item {
             Rectangle {
                 required property int index
                 readonly property int sample: root.history.length - graph.columns + index
-                readonly property real level: (root.history[sample]?.[graph.metric] ?? 0) / graph.ceiling
+                readonly property real value: root.history[sample]?.[graph.metric] ?? 0
+                readonly property real level: value / graph.ceiling
                 anchors.bottom: parent.bottom
                 width: Math.max(0, (graph.width + 1) / graph.columns - 1)
                 height: Math.max(1, Math.round(graph.height * level))
-                color: graph.metric === "cpu" && level > 0.8 ? root.theme.accent : graph.ink
+                color: graph.metric === "cpu" && value > 80 ? root.theme.accent : graph.ink
                 opacity: level > 0 ? 1 : 0.25
             }
         }
     }
 
     component Divider: Rectangle {
-        width: 1
-        height: 16
+        implicitWidth: 1
+        implicitHeight: 16
         color: root.theme.a(root.theme.primary, 0.2)
     }
 
@@ -73,19 +76,20 @@ Item {
         }
         Row {
             id: meter
+            readonly property int segments: Math.max(1, Math.min(16, Math.floor((width + 1) / 2)))
             Layout.fillWidth: true
             Layout.preferredWidth: 60
             visible: root.width >= 300
             spacing: 1
 
             Repeater {
-                model: 16
+                model: meter.segments
                 Rectangle {
                     required property int index
-                    width: (meter.width + 1) / 16 - 1
+                    width: (meter.width + 1) / meter.segments - 1
                     height: 12
-                    color: index < 12 ? root.theme.primary : root.theme.accent
-                    opacity: index < Math.round(root.latest.ram * 16 / 100) ? 1 : 0.18
+                    color: index < meter.segments * 0.75 ? root.theme.primary : root.theme.accent
+                    opacity: index < Math.round(root.latest.ram * meter.segments / 100) ? 1 : 0.18
                 }
             }
         }
@@ -137,11 +141,13 @@ Item {
             Layout.preferredWidth: 72
             Label {
                 text: "↓ " + root.rate(root.latest.down)
-                font.pixelSize: 11
+                font.pixelSize: 10
+                height: 12
             }
             Label {
                 text: "↑ " + root.rate(root.latest.up)
-                font.pixelSize: 11
+                font.pixelSize: 10
+                height: 12
                 color: root.theme.accent
             }
         }
@@ -153,7 +159,14 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.pixelSize: 10
+        minimumPixelSize: 8
+        clip: true
         fontSizeMode: Text.Fit
-        text: "RAM " + root.ram + "  CPU " + root.cpu + " " + root.temp + "\n↓ " + root.rate(root.latest.down) + "  ↑ " + root.rate(root.latest.up)
+        text: {
+            if (width < 120)
+                return "RAM " + root.ram + "\nCPU " + root.cpu
+            const usage = "RAM " + root.ram + "  CPU " + root.cpu + " " + root.temp
+            return usage + "\n↓ " + root.rate(root.latest.down) + "  ↑ " + root.rate(root.latest.up)
+        }
     }
 }

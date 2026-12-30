@@ -53,11 +53,18 @@ Singleton {
         command: ["python3", Qt.resolvedUrl("../scripts/vitals.py").toString().replace("file://", "")]
         running: true
         stdout: SplitParser {
-            onRead: data => root.history = [...root.history.slice(-29), JSON.parse(data)]
+            onRead: data => {
+                try {
+                    root.history = [...root.history.slice(-29), JSON.parse(data)]
+                } catch (error) {
+                    console.warn("vitals.py", error)
+                }
+            }
         }
         readonly property Timer retry: Timer {
             interval: 2000
             running: !root.sampler.running
+            repeat: true
             onTriggered: root.sampler.running = true
         }
     }
