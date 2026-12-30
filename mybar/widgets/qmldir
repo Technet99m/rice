@@ -4,6 +4,7 @@ singleton SystemStatus 1.0 SystemStatus.qml
 Clock 1.0 Clock.qml
 TooltipContainer 1.0 TooltipContainer.qml
 MemoryWidget 1.0 MemoryWidget.qml
+Vitals 1.0 Vitals.qml
 BatteryWidget 1.0 BatteryWidget.qml
 IpSection 1.0 IpSection.qml
 NetworkWidget 1.0 NetworkWidget.qml

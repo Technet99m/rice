@@ -6,7 +6,7 @@ A minimal but opinionated Wayland status bar built with [Quickshell](https://qui
 
 - **Workspaces** — 10 persistent Hyprland workspace buttons per screen
 - **Clock** — current time and date
-- **Memory** — used / total RAM with tooltip
+- **Memory** — used / total RAM with a process breakdown on hover. Hold either Alt key to expand it in place with a RAM meter, CPU load, temperature when available, and download and upload graphs.
 - **Updates** — pending package count (Arch via `checkupdates` + yay/paru AUR; Fedora via `dnf`)
 - **Sound** — volume, mic mute, bluetooth status; scroll to change volume
 - **Network** — WiFi or Ethernet, in the accent color while WireGuard is active; hover lists the WiFi network and signal, the addresses of physical interfaces, then of WireGuard ones with the networks routed through them
@@ -27,7 +27,7 @@ A minimal but opinionated Wayland status bar built with [Quickshell](https://qui
 | yay or paru | AUR update checking (optional) |
 | hyprlock | Lock screen (right-click power button) |
 | wlogout (AUR) | Power menu (left-click power button) |
-| `jq`, `python3` | Network, update and power menu JSON, per-process memory tooltip |
+| `jq`, `python3` | Network, update and power menu JSON, system vitals and per-process memory tooltip |
 | pavucontrol, blueman, kitty | Click actions (volume, bluetooth, updates) |
 | FiraCode Nerd Font Mono | Icon glyphs |
 | Fira Sans | Label text |
@@ -68,6 +68,24 @@ exec-once = bash ~/dev/rice/mybar/launch.sh
 
 To use themes, start `theme-switch/apply.sh` instead — it applies the saved theme and then starts mybar.
 
+### Hold Alt for vitals
+
+Add these bindings to `hyprland.lua`. They pass Alt through to applications and work with other modifiers. Each physical Alt key has its own binding so the widget stays expanded until both are released.
+
+```lua
+hl.bind("code:64", hl.dsp.global("mybar:vitals-left"), { non_consuming = true, ignore_mods = true })
+hl.bind("code:108", hl.dsp.global("mybar:vitals-right"), { non_consuming = true, ignore_mods = true })
+```
+
+For `hyprland.conf`, use these instead.
+
+```ini
+bindni = , code:64, global, mybar:vitals-left
+bindni = , code:108, global, mybar:vitals-right
+```
+
+The bar samples once a second and keeps 30 seconds of history. The CPU graph scales to recent activity and highlights readings above 80%. Network rates count physical interfaces to avoid counting VPN traffic twice. Narrow screens use a two-line readout that shows only RAM and CPU when space is especially tight.
+
 ## Defaults and customization
 
 All monitors share the same system checks. Each bar handles its own scrolling and hover state.
@@ -86,7 +104,7 @@ The updates command lives in `scripts/check-updates.sh`. Other click actions liv
 
 ## Testing
 
-Run `bash tests/status.sh` to check network, audio, battery and update handling with mock devices and package managers. The tests use a fake terminal and do not install packages.
+Run `bash tests/status.sh` to check vitals, network, audio, battery and update handling with mock devices and package managers. The tests use a fake terminal and do not install packages.
 
 ## File structure
 
@@ -104,16 +122,17 @@ mybar/
 │   ├── Workspaces.qml
 │   ├── Clock.qml
 │   ├── MemoryWidget.qml
+│   ├── Vitals.qml
 │   ├── UpdatesWidget.qml
 │   ├── SoundWidget.qml
 │   ├── NetworkWidget.qml / IpSection.qml
 │   ├── BatteryWidget.qml
 │   └── PowerWidget.qml
-└── scripts/               — Shell scripts called by widgets for system data
+└── scripts/               — System data and widget actions
     ├── network-status.sh
     ├── battery-status.sh
     ├── sound-status.sh
-    ├── memory.sh
+    ├── vitals.py
     ├── check-updates.sh
     ├── localip.sh
     ├── bluetooth-status.sh

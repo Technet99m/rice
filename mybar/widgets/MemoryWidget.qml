@@ -5,11 +5,14 @@ import QtQuick
 Item {
     id: root
     required property var theme
+    required property bool expanded
+    required property real availableWidth
 
-    implicitWidth:  label.implicitWidth + 24
+    readonly property real collapsedWidth: label.implicitWidth + 24
+    implicitWidth:  expanded ? Math.max(0, Math.min(availableWidth, 464)) : collapsedWidth
     implicitHeight: parent.height
 
-    readonly property string _value: SystemStatus.memory.value.text ?? "..."
+    readonly property string _value: SystemStatus.vitals.text ?? "..."
     readonly property var    _procs: SystemStatus.processes.value
 
     readonly property real _maxPct: _procs.length > 0 ? Math.max(..._procs.map(p => p.pct)) : 1
@@ -34,6 +37,7 @@ Item {
 
     Text {
         id: label
+        visible: !root.expanded
         anchors.centerIn: parent
         text:           root._value
         font.family:    "Fira Sans"
@@ -42,14 +46,25 @@ Item {
         color:          theme.a(theme.primary, 0.90)
     }
 
-    // ── Hover ─────────────────────────────────────────────────────────────────
-    HoverHandler {
-        onHoveredChanged: {
-            if (hovered) {
-                memTip.show()
-            } else {
-                memTip.hide()
-            }
+    Loader {
+        anchors.centerIn: parent
+        active: root.expanded
+        width: Math.max(0, root.width - 20)
+        height: 24
+        sourceComponent: Vitals {
+            theme: root.theme
+            history: SystemStatus.history
+        }
+    }
+
+    // Expanding under the pointer should not open the process popup.
+    Item {
+        id: ramHover
+        width: Math.min(root.width, root.collapsedWidth)
+        height: root.height
+
+        HoverHandler {
+            onHoveredChanged: hovered ? memTip.show() : memTip.hide()
         }
     }
 
@@ -57,7 +72,7 @@ Item {
     TooltipContainer {
         id: memTip
         theme:      root.theme
-        targetItem: root
+        targetItem: ramHover
 
 
         Column {

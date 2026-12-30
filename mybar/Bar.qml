@@ -12,6 +12,7 @@ PanelWindow {
     // Provided by Variants in shell.qml — the screen this bar lives on
     required property var modelData
     required property Theme theme
+    required property bool showVitals
     screen: modelData
 
     anchors {
@@ -71,10 +72,13 @@ PanelWindow {
             }
             height: root.height
             theme:  root.theme
+            expanded: root.showVitals
+            availableWidth: controls.x - x - 4
         }
 
         // ── Right ───────────────────────────────────────────────────────────
         Row {
+            id: controls
             anchors {
                 right:          parent.right
                 verticalCenter: parent.verticalCenter
