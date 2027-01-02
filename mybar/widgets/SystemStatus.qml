@@ -70,7 +70,7 @@ Singleton {
     }
 
     // Only requested while the memory popup is open.
-    readonly property Poll processes: Poll { script: "memory-top.sh"; value: [] }
+    readonly property Poll processes: Poll { script: "memory-top.sh" }
 
     readonly property Process installer: Process {
         command: [...root.updates.command, "--install"]

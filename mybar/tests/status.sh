@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
 mkdir "$tmp/bin" "$tmp/power"
-for tool in bash awk grep jq cat; do
+for tool in bash awk grep jq cat python3; do
     ln -s "$(command -v "$tool")" "$tmp/bin/$tool"
 done
 
@@ -15,7 +15,7 @@ mock() {
 }
 
 run() {
-    PATH="$tmp/bin" POWER_SUPPLY_DIR="$tmp/power" PACMAN_DB_PATH="$tmp" TMPDIR="$tmp" \
+    PATH="$tmp/bin" POWER_SUPPLY_DIR="$tmp/power" PACMAN_DB_PATH="$tmp" PROC_DIR="$tmp/proc" TMPDIR="$tmp" \
         bash "scripts/$1.sh" "${@:2}" 2>"$tmp/errors"
     if [[ -s $tmp/errors ]]; then
         cat "$tmp/errors" >&2
@@ -83,6 +83,34 @@ echo Device > "$tmp/power/hidpp_battery_0/scope"
 echo 3 > "$tmp/power/hidpp_battery_0/capacity"
 echo 79 > "$tmp/power/macsmc-battery/capacity"
 run battery-status | jq -e '.present and .capacity == 79'
+
+mkdir -p "$tmp/proc/10" "$tmp/proc/11" "$tmp/proc/12"
+echo app | tee "$tmp/proc/10/comm" > "$tmp/proc/11/comm"
+echo tiny > "$tmp/proc/12/comm"
+echo 'PPid: 1' | tee "$tmp/proc/10/status" > "$tmp/proc/12/status"
+echo 'PPid: 10' > "$tmp/proc/11/status"
+# 50 MB of mapped files are reclaimable cache, not used memory.
+printf 'Pss: 153600 kB\nPss_Anon: 102400 kB\nSwapPss: 51200 kB\n' |
+    tee "$tmp/proc/10/smaps_rollup" > "$tmp/proc/11/smaps_rollup"
+printf 'Pss_Anon: 100 kB\n' > "$tmp/proc/12/smaps_rollup"
+# 1000 MB used, 400 MB swapped: 100 MB by processes, so 300 MB from /tmp.
+cat > "$tmp/proc/meminfo" <<'MEMINFO'
+MemTotal:       2048000 kB
+MemAvailable:   1024000 kB
+Shmem:           409600 kB
+SwapTotal:      1024000 kB
+SwapFree:        614400 kB
+SwapCached:           0 kB
+SUnreclaim:      102400 kB
+MEMINFO
+mock df 'printf "Type Used\ntmpfs 614400\n"'
+mock zramctl 'printf "104857600 [SWAP]\n52428800 /mnt\n"'
+run memory-top | jq -e '.processes == [{name: "app", mb: 200, pct: 10}]
+    and [.system[] | .name + " " + (.mb | tostring)] == ["Files in /tmp 300", "Other shared / GPU 100",
+        "Compressed swap 100", "Kernel 100", "Other 200"]'
+mock df 'printf "Type Used\nbtrfs 614400\n"'
+mock zramctl 'exit 1'
+run memory-top | jq -e '[.system[] | .name + " " + (.mb | tostring)] == ["Other shared / GPU 400", "Kernel 100", "Other 300"]'
 
 mock kitty 'echo "$*"'
 mock dnf 'echo "Kernel.x86_64 1.2-3 updates"; exit 100'

@@ -6,7 +6,7 @@ A minimal but opinionated Wayland status bar built with [Quickshell](https://qui
 
 - **Workspaces** — 10 persistent Hyprland workspace buttons per screen
 - **Clock** — current time and date
-- **Memory** — used / total RAM with a process breakdown on hover. Hold either Alt key to expand it in place with a RAM meter, CPU load, temperature when available, and download and upload graphs.
+- **Memory** — used / total RAM. Hover lists the top process groups, then the memory no process owns (files in `/tmp` when it is a tmpfs, GPU and other shared buffers, compressed swap, kernel) and the remainder, adding up to the used total. Hold either Alt key to expand it in place with a RAM meter, CPU load, temperature when available, and download and upload graphs.
 - **Updates** — pending package count (Arch via `checkupdates` + yay/paru AUR; Fedora via `dnf`)
 - **Sound** — volume, mic mute, bluetooth status; scroll to change volume
 - **Network** — WiFi or Ethernet, in the accent color while WireGuard is active; hover lists the WiFi network and signal, the addresses of physical interfaces, then of WireGuard ones with the networks routed through them
@@ -27,7 +27,7 @@ A minimal but opinionated Wayland status bar built with [Quickshell](https://qui
 | yay or paru | AUR update checking (optional) |
 | hyprlock | Lock screen (right-click power button) |
 | wlogout (AUR) | Power menu (left-click power button) |
-| `jq`, `python3` | Network, update and power menu JSON, system vitals and per-process memory tooltip |
+| `jq`, `python3` | Network, update and power menu JSON, system vitals and memory breakdown tooltip |
 | pavucontrol, blueman, kitty | Click actions (volume, bluetooth, updates) |
 | FiraCode Nerd Font Mono | Icon glyphs |
 | Fira Sans | Label text |
@@ -104,7 +104,7 @@ The updates command lives in `scripts/check-updates.sh`. Other click actions liv
 
 ## Testing
 
-Run `bash tests/status.sh` to check vitals, network, audio, battery and update handling with mock devices and package managers. The tests use a fake terminal and do not install packages.
+Run `bash tests/status.sh` to check vitals, the memory breakdown, network, audio, battery and update handling with mock devices and package managers. The tests use a fake terminal and do not install packages.
 
 ## File structure
 
